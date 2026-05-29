@@ -1,0 +1,8 @@
+{
+  "track_id": "human_tui_20260528",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-05-28T19:18:00Z",
+  "updated_at": "2026-05-28T19:18:00Z",
+  "description": "Human-Readable TUI Output (-h / --human flag)"
+}
