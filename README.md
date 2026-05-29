@@ -40,3 +40,30 @@ To run the test suite:
 ```bash
 bun test
 ```
+
+## CheckMEND Aggregator Configuration
+
+This project was created using `bun init` in bun v1.3.14. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+
+To query the CheckMEND API, you must configure the following environment variables:
+
+```bash
+export CHECKMEND_API_KEY="your-api-key"
+export CHECKMEND_BU="your-business-unit-id"
+export CHECKMEND_STORE="your-store-id"
+```
+
+*Note: In accordance with CheckMEND API License agreements, offline database caching is strictly disabled for these queries.*
+
+## CLI Usage
+
+### Single IMEI Check
+```bash
+bun run index.ts check --imei 352099057635951
+```
+
+### CSV Batch Processing
+You can process a CSV file containing multiple IMEIs for logistics workflows:
+```bash
+bun run index.ts check --file path/to/imeis.csv
+```

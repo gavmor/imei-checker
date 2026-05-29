@@ -12,3 +12,9 @@ test("lookup command prints JSON when keys are missing", async () => {
   const output = result.stdout.toString() + result.stderr.toString();
   expect(output).toContain("GSMA_API_KEY");
 });
+
+test("check command requires imei or file", async () => {
+  const result = await $`bun run index.ts check`.nothrow().quiet();
+  const output = result.stdout.toString() + result.stderr.toString();
+  expect(output).toContain("Either --imei or --file must be provided");
+});
