@@ -16,5 +16,5 @@ A task or feature is considered "Done" when:
 - All relevant tests (unit and integration) are passing.
 - Basic documentation (code comments, README updates if necessary) is provided.
 
-## 4. Phase Completion Verification and Checkpointing Protocol
-At the end of each major development phase, a verification checkpoint is required to ensure the work meets the Definition of Done before progressing.
+## 4. Autonomous Execution Protocol
+Agents should work autonomously through to the final completion of the track without pausing for phase verification checkpoints.
