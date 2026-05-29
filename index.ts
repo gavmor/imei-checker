@@ -1,5 +1,6 @@
 import { Crust, CrustError } from "@crustjs/core";
 import { helpPlugin } from "@crustjs/plugins";
+import { validateLuhn, sanitizeInput, computeCheckDigit } from "./src/utils/luhn.ts";
 
 const errorPlugin = {
   name: "error-formatter",
@@ -19,7 +20,23 @@ const validateCmd = new Crust("validate")
     imei: { type: "string", description: "IMEI number", required: true }
   })
   .run(({ flags }) => {
-    console.log(`Validating IMEI: ${flags.imei}`);
+    let imei = sanitizeInput(flags.imei);
+    let valid = false;
+    let type = "UNKNOWN";
+
+    if (imei.length === 14) {
+      imei += computeCheckDigit(imei);
+      valid = true;
+      type = "IMEI";
+    } else {
+      valid = validateLuhn(imei);
+      if (valid) {
+        if (imei.length === 15) type = "IMEI";
+        else if (imei.length === 16) type = "IMEISV";
+      }
+    }
+
+    console.log(JSON.stringify({ valid, imei, type }));
   });
 
 const app = new Crust("imei-checker")
