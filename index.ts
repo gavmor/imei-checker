@@ -1,6 +1,8 @@
 import { Crust, CrustError } from "@crustjs/core";
 import { helpPlugin } from "@crustjs/plugins";
 import { validateLuhn, sanitizeInput, computeCheckDigit } from "./src/utils/luhn.ts";
+import { loadConfig } from "./config";
+import { performLookup } from "./lookup";
 
 const errorPlugin = {
   name: "error-formatter",
@@ -39,10 +41,22 @@ const validateCmd = new Crust("validate")
     console.log(JSON.stringify({ valid, imei, type }));
   });
 
+const lookupCmd = new Crust("lookup")
+  .meta({ description: "Lookup IMEI against GSMA and CEIR databases" })
+  .flags({
+    imei: { type: "string", description: "IMEI number", required: true }
+  })
+  .run(async ({ flags }) => {
+    const config = loadConfig();
+    const result = await performLookup(flags.imei, config);
+    console.log(JSON.stringify(result, null, 2));
+  });
+
 const app = new Crust("imei-checker")
   .meta({ description: "Fast, programmatic CLI tool for IMEI validation" })
   .use(errorPlugin)
   .use(helpPlugin())
-  .command(validateCmd);
+  .command(validateCmd)
+  .command(lookupCmd);
 
 app.execute();
