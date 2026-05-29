@@ -49,3 +49,15 @@ test("validate command handles sanitization", async () => {
     type: "IMEI"
   });
 });
+
+test("validate command with --human flag outputs stylized TUI", async () => {
+  const result = await $`bun run index.ts validate --imei 356606110903337 --human`.nothrow().quiet();
+  expect(result.exitCode).toBe(0);
+  const stdout = result.stdout.toString();
+  // It shouldn't be valid JSON
+  expect(() => JSON.parse(stdout)).toThrow();
+  // It should contain some formatting indicating success
+  expect(stdout).toContain("Valid");
+  expect(stdout).toContain("356606110903337");
+});
+

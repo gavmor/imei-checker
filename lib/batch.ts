@@ -10,20 +10,24 @@ export interface BatchResult {
   error?: string;
 }
 
-export async function processBatch(pipeline: AggregatorPipeline, imeis: string[]): Promise<BatchResult[]> {
+export async function processBatch(pipeline: AggregatorPipeline, imeis: string[], isHuman: boolean = false): Promise<BatchResult[]> {
   const results: BatchResult[] = [];
   
   for (const imei of imeis) {
-    const spinner = ora(`Processing IMEI: ${imei}`).start();
+    const spinner = isHuman ? ora(`Processing IMEI: ${imei}`).start() : null;
     try {
       const data = await pipeline.query(imei);
       results.push({ imei, success: true, data });
       
-      const statusText = data.blocked ? pc.red("BLOCKED") : pc.green("CLEAN");
-      spinner.succeed(`IMEI ${imei}: ${statusText} - ${data.make} ${data.model}`);
+      if (spinner) {
+        const statusText = data.blocked ? pc.red("BLOCKED") : pc.green("CLEAN");
+        spinner.succeed(`IMEI ${imei}: ${statusText} - ${data.make} ${data.model}`);
+      }
     } catch (error: any) {
       results.push({ imei, success: false, error: error.message });
-      spinner.fail(`IMEI ${imei}: ${pc.red("ERROR")} - ${error.message}`);
+      if (spinner) {
+        spinner.fail(`IMEI ${imei}: ${pc.red("ERROR")} - ${error.message}`);
+      }
     }
   }
 

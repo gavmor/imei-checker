@@ -15,3 +15,4 @@ The IMEI Checker is a fast, programmatic CLI tool built with Bun that allows use
 3. **Commercial Aggregator Support**: Query commercial databases like CheckMEND for comprehensive due diligence reports, including insurance claims and block status.
 4. **Batch Processing**: Support for CSV-based batch checking of multiple IMEIs concurrently.
 5. **Caching Mechanism**: Implement local caching to prevent redundant network calls and respect API rate limits.
+6. **Human-Readable TUI**: Supports a styled, colorized terminal UI mode via the `--human` flag for interactive use, alongside standard JSON output for programmability.

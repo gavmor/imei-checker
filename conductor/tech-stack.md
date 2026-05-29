@@ -6,7 +6,7 @@
 
 ## Libraries & Frameworks
 - **Crust** (chenxin-yan/crust): For parsing command-line arguments and managing CLI subcommands and options efficiently.
-- **Chalk** / **Picocolors**: For terminal string styling (coloring output for errors, success, etc.).
+- **Picocolors** & **@clack/prompts**: For terminal string styling and beautiful, interactive TUI wizard components.
 - **Ora**: For elegant terminal spinners (e.g., when waiting for an API response from GSMA/CEIR).
 - **Zod**: For robust schema validation of IMEI data and API responses.
 

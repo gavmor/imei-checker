@@ -7,25 +7,36 @@ import { readFileSync } from "fs";
 import { AggregatorPipeline } from "./lib/pipeline";
 import { CheckMENDClient } from "./lib/checkmend";
 import { processBatch } from "./lib/batch";
+import { printHumanTui } from "./src/utils/tui.ts";
 
 const errorPlugin = {
   name: "error-formatter",
   middleware: async (ctx: any, next: any) => {
+    const isHuman = process.argv.includes("--human") || process.argv.includes("-h");
     try {
       await next();
     } catch (err: any) {
-      console.error(JSON.stringify({ error: err.message || String(err), code: err.code || "UNKNOWN" }));
-      process.exit(1);
+      if (isHuman) {
+        const p = await import("@clack/prompts");
+        p.cancel(`Error: ${err.message || String(err)}`);
+        process.exit(1);
+      } else {
+        console.error(JSON.stringify({ error: err.message || String(err), code: err.code || "UNKNOWN" }));
+        process.exit(1);
+      }
     }
   }
 };
 
+
 const validateCmd = new Crust("validate")
   .meta({ description: "Offline validation for IMEI" })
   .flags({
-    imei: { type: "string", description: "IMEI number", required: true }
+    imei: { type: "string", description: "IMEI number", required: true },
+    human: { type: "boolean", description: "Human-readable TUI output", default: false }
   })
-  .run(({ flags }) => {
+  .run((ctx: any) => {
+    const { flags } = ctx;
     let imei = sanitizeInput(flags.imei);
     let valid = false;
     let type = "UNKNOWN";
@@ -42,7 +53,13 @@ const validateCmd = new Crust("validate")
       }
     }
 
-    console.log(JSON.stringify({ valid, imei, type }));
+    const result = { valid, imei, type };
+    const isHuman = process.argv.includes("--human");
+    if (isHuman) {
+      printHumanTui(result);
+    } else {
+      console.log(JSON.stringify(result));
+    }
   });
 
 const lookupCmd = new Crust("lookup")
@@ -53,7 +70,12 @@ const lookupCmd = new Crust("lookup")
   .run(async ({ flags }) => {
     const config = loadConfig();
     const result = await performLookup(flags.imei, config);
-    console.log(JSON.stringify(result, null, 2));
+    const isHuman = process.argv.includes("--human");
+    if (isHuman) {
+      printLookupTui(result);
+    } else {
+      console.log(JSON.stringify(result, null, 2));
+    }
   });
 
 const checkCmd = new Crust("check")
@@ -85,14 +107,21 @@ const checkCmd = new Crust("check")
       imeis.push(flags.imei);
     } else if (flags.file) {
       const content = readFileSync(flags.file, "utf8");
-      imeis = content.split("\\n").map(l => l.trim()).filter(l => l.length > 0);
+      imeis = content.split("\n").map(l => l.trim()).filter(l => l.length > 0);
     }
 
-    await processBatch(pipeline, imeis);
+    const isHuman = process.argv.includes("--human");
+    const results = await processBatch(pipeline, imeis, isHuman);
+    if (!isHuman) {
+      console.log(JSON.stringify(results, null, 2));
+    }
   });
 
 const app = new Crust("imei-checker")
   .meta({ description: "Fast, programmatic CLI tool for IMEI validation" })
+  .flags({
+    human: { type: "boolean", description: "Human-readable TUI output", default: false }
+  })
   .use(errorPlugin)
   .use(helpPlugin())
   .command(validateCmd)

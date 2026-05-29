@@ -7,10 +7,7 @@
 
 ## Tracks Registry
 
----
 
-- [ ] **Track: Human-Readable TUI Output (-h / --human flag)**
-*Link: [./tracks/human_tui_20260528/](./tracks/human_tui_20260528/)*
 
 ---
 
