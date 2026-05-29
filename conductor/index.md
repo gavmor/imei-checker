@@ -7,7 +7,3 @@
 
 ## Tracks Registry
 
----
-
-- [ ] **Track: Setup CLI scaffolding and argument parsing**
-*Link: [./tracks/cli_scaffolding_20260528/](./tracks/cli_scaffolding_20260528/)*
