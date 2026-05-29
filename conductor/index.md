@@ -9,5 +9,5 @@
 
 ---
 
-- [~] **Track: Offline IMEI Validation (Luhn algorithm)**
+- [x] **Track: Offline IMEI Validation (Luhn algorithm)**
 *Link: [./tracks/offline_validation_20260528/](./tracks/offline_validation_20260528/)*
